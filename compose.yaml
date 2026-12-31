@@ -1,0 +1,10 @@
+services:
+  piggybenki:
+    image: piggybenki:2.3.1
+    build: .
+    ports: ["${PIGGYBENKI_PORT:-8080}:8080"] # set PIGGYBENKI_PORT if 8080 is taken
+    volumes: ["./data:/data"]
+    environment:
+      TZ: America/Denver # server default; each profile sets its own
+      PIGGYBENKI_BACKUP_KEEP: 14 # nightly backups to keep in data/backups
+    restart: unless-stopped

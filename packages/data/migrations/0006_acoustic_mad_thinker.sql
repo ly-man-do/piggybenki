@@ -1,0 +1,1 @@
+ALTER TABLE `expense_version` ADD `all_income` integer DEFAULT false NOT NULL;

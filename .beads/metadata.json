@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "piggybenki",
+  "project_id": "f1792f38-016e-413d-b083-e8008f460d6a"
+}

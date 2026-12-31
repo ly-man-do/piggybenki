@@ -1,0 +1,15 @@
+node_modules/
+dist/
+/data/
+/.dev-data/
+*.db
+*.db-shm
+*.db-wal
+*.xlsx
+.env
+.DS_Store
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+.beads-credential-key
+.beads/proxieddb/

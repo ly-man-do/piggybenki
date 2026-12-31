@@ -1,0 +1,5 @@
+{
+  "name": "@piggybenki/server", "version": "2.3.1", "private": true, "type": "module",
+  "scripts": { "build": "bun build src/main.ts --target=bun --outfile=dist/server.js" },
+  "dependencies": { "@piggybenki/api": "workspace:*", "@piggybenki/data": "workspace:*" }
+}

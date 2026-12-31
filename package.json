@@ -1,0 +1,21 @@
+{
+  "name": "piggybenki",
+  "version": "2.3.1",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "bun run scripts/dev.ts",
+    "build": "bun run --filter @piggybenki/ui build && bun run --filter @piggybenki/server build",
+    "start": "bun run apps/server/dist/server.js",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "bun run --filter @piggybenki/data generate"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "bun": "1.5.0",
+    "typescript": "7.1.2"
+  },
+  "trustedDependencies": ["bun", "esbuild"]
+}

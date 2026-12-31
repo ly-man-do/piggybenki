@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+@import "@fontsource-variable/geist";
+@import "./themes.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+/* What piggybenki adds to the theme: status, chart and utility colors, the same in every color theme. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --success: oklch(0.47 0.11 153); --warning: oklch(0.5 0.11 75); --chart-line: var(--chart-4);
+  --power: #257de0; --gas: #f47230; --water: #00b894; --trash: #f2a600; --internet: #ee7fac; --custom: #008a17; --unsplit: #97a5a8;
+  --heat-low: #cce3fd; --heat-high: #0e3d7e;
+  --alert-soft: color-mix(in oklab, var(--destructive) 10%, var(--card));
+}
+.dark {
+  color-scheme: dark;
+  --success: oklch(0.79 0.11 153); --warning: oklch(0.8 0.13 82); --chart-line: var(--chart-1);
+  --power: #338ced; --gas: #e76624; --water: #00a888; --trash: #d28e05; --internet: #e24d8b; --custom: #0aac23; --unsplit: #75868a;
+  --heat-low: #0e3d7e; --heat-high: #cce3fd;
+}
+
+/* Set by theme.ts for the moment a theme changes. */
+.theme-changing * { transition: none !important; }
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; }
+  body { @apply bg-background text-foreground text-sm; }
+  h1 { @apply text-xl font-semibold tracking-tight; }
+  h2 { @apply text-base font-medium; }
+  h3 { @apply text-sm font-medium; }
+  button:not(:disabled), summary, label:has(input, [role="checkbox"]) { cursor: pointer; }
+}
+
+@utility link { @apply font-medium underline decoration-muted-foreground/60 underline-offset-4 outline-none hover:decoration-foreground focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50; }
+/* A name that opens something, in a list or table of them. */
+@utility name-link { @apply text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50; }
+@utility sub { @apply block text-xs font-normal text-muted-foreground; }
+
+/* Tables of amounts: the first column names the row, the rest are numbers. */
+.ledger { border-collapse: separate; border-spacing: 0; }
+.ledger tr { border: 0; }
+.ledger :is(th, td) { padding-inline: 12px; border-bottom: 1px solid var(--border); }
+.ledger :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.ledger :is(th, td):first-child { padding-left: 16px; white-space: normal; }
+.ledger.text :is(th, td):not(:first-child) { text-align: left; }
+.ledger > :last-child > tr:last-child > * { border-bottom: 0; }
+.ledger thead th { color: var(--muted-foreground); }
+.ledger tbody th { height: auto; padding-block: 8px; }
+
+/* Pay and bill grids, with fixed headers, names and totals. */
+.sheet-scroll { overflow: auto; max-height: calc(100dvh - 110px); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.sheet { position: relative; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.sheet :is(th, td) { height: 34px; padding: 0; border-bottom: 1px solid var(--border); background: var(--card); text-align: right; white-space: nowrap; }
+.sheet :is(tbody, tfoot) th, .sheet .corner { position: sticky; left: 0; z-index: 2; min-width: 148px; max-width: 200px; padding: 0 14px; border-right: 1px solid var(--border); text-align: left; font-weight: 500; }
+.sheet tbody th { overflow: hidden; text-overflow: ellipsis; }
+/* Covers the sliver that amounts would otherwise show through while scrolling behind. */
+.sheet :is(tbody th, .corner) { box-shadow: -2px 0 0 var(--card); }
+.sheet tfoot th { box-shadow: -2px 0 0 var(--muted); }
+.sheet thead th { position: sticky; top: 0; z-index: 3; font-weight: 500; }
+.sheet thead .corner { z-index: 5; vertical-align: bottom; padding-bottom: 8px; color: var(--muted-foreground); }
+.sheet thead a { display: grid; padding: 8px 12px; line-height: 1.4; }
+.sheet thead a:hover .date { text-decoration: underline; text-underline-offset: 3px; }
+.sheet thead .day { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; color: var(--muted-foreground); font-size: 0.75rem; }
+.sheet thead .next { background: var(--secondary); box-shadow: inset 0 3px 0 var(--chart-line); }
+.sheet td.closed { background: var(--muted); }
+.sheet tfoot :is(td, th) { position: sticky; z-index: 3; background: var(--muted); }
+.sheet tfoot th { z-index: 4; }
+.sheet tfoot td { padding: 0 12px; }
+.sheet tfoot tr:first-child > * { bottom: 34px; border-top: 1px solid var(--input); }
+.sheet tfoot tr:last-child > * { bottom: 0; border-bottom: 0; font-weight: 600; }
+.sheet tfoot .over { background: var(--alert-soft); color: var(--destructive); }
+.sheet.bills tbody th { padding-block: 5px; }
+
+/* One amount on a check, in the grid or in the list on the check itself. */
+.line { position: relative; display: flex; align-items: center; }
+.line input { width: 84px; height: 33px; padding: 0 12px 0 0; background: none; text-align: right; font-variant-numeric: tabular-nums; outline: none; }
+.line input:focus { box-shadow: inset 0 0 0 2px var(--ring); border-radius: var(--radius-sm); }
+.line input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--destructive); border-radius: var(--radius-sm); }
+.line .status { display: grid; place-items: center; width: 28px; height: 33px; color: var(--muted-foreground); }
+.line.done .status { color: var(--success); }
+.line:is(.planned, .skipped) input { color: var(--muted-foreground); }
+.line.skipped input { text-decoration: line-through; }
+.sheet .plan-note { display: none; }
+.sheet .line:has(.plan-note)::after { content: ""; position: absolute; right: 12px; bottom: 5px; width: 30px; border-bottom: 2px dotted var(--chart-line); }
+.lines .line { flex-direction: row-reverse; }
+.lines .line .status { width: 44px; height: 44px; }
+.lines .line .status svg { width: 20px; height: 20px; }
+.lines .line input { width: 104px; height: 44px; }
+
+.bill-cell { display: grid; align-content: center; justify-items: end; width: 100%; min-width: 92px; min-height: 46px; padding: 5px 12px; color: var(--muted-foreground); line-height: 1.35; outline: none; }
+.bill-cell:hover { background: var(--muted); }
+.bill-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+.bill-cell > span { display: inline-flex; align-items: center; gap: 5px; }
+.bill-cell.paid { color: var(--foreground); }
+.bill-cell.paid > span:first-child svg { color: var(--success); }
+.bill-cell.due { color: var(--foreground); font-weight: 600; }
+.bill-cell.overdue { background: var(--alert-soft); color: var(--destructive); font-weight: 600; }
+
+.calendar { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; }
+.calendar th { padding: 8px; color: var(--muted-foreground); font-weight: 500; text-align: left; }
+.calendar abbr { text-decoration: none; }
+.calendar td { height: 92px; padding: 6px; border: 1px solid var(--border); vertical-align: top; }
+.calendar tr > :first-child { border-left: 0; }
+.calendar tr > :last-child { border-right: 0; }
+.calendar tr:last-child > td { border-bottom: 0; }
+.calendar .outside { background: var(--muted); }
+.calendar .date { font-size: 0.8rem; color: var(--muted-foreground); }
+.calendar .today .date { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.entry { display: flex; align-items: center; gap: 5px; width: 100%; margin-top: 3px; padding: 2px 6px; border-radius: var(--radius-sm); background: var(--secondary); color: var(--secondary-foreground); font-size: 0.8rem; text-align: left; outline: none; }
+.entry:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.entry span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry svg { flex: none; }
+.entry.overdue { background: var(--alert-soft); color: var(--destructive); }
+.entry.paid svg { color: var(--success); }
+.entry.not_applicable { color: var(--muted-foreground); }
+
+@media (max-width: 767px) {
+  /* Fingers need more room than a pointer, and 16px text stops iOS from zooming in. */
+  [data-slot="button"], [data-slot="input"], [data-slot="native-select"], [data-slot="toggle-group-item"] { min-height: 40px; }
+  [data-slot="button"][data-icon-only] { min-width: 40px; }
+  [data-slot="native-select"], .line input { font-size: 16px; }
+  .ledger :is(th, td) { padding-inline: 10px; }
+  .ledger tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 150px; max-width: 170px; border-right: 1px solid var(--border); background: var(--card); box-shadow: -2px 0 0 var(--card); }
+  .ledger :is(.group-row, tfoot tr) > :first-child { background: var(--muted); }
+  .calendar { min-width: 0; }
+  .calendar th { padding: 8px 2px; font-size: 0.8rem; text-align: center; }
+  .calendar td { height: 54px; padding: 3px; }
+  .calendar .entry { justify-content: center; min-height: 24px; padding: 2px; }
+  .calendar .entry span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
