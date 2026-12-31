@@ -269,7 +269,7 @@ export const bills = {
       .where(and(eq(billInstance.userId, user.id), gte(billInstance.cycle, cycleOf(addDays(now, -365))), lte(billInstance.cycle, cycleOf(addDays(now, 62)))))
       .orderBy(asc(billInstance.dueDate)).all();
     const instances = present(db, user, recent, budget);
-    const soon = addDays(now, 14);
+    const soon = addDays(now, 30);
     // A funding gap is worth a warning while it can still be fixed, and only once per expense.
     const seen = new Set<string>();
     const funding = instances.filter((i) => i.dueDate >= now).flatMap((i) => i.warnings.filter((w) => w.kind === "funding").map((w) => ({ instanceId: i.id, cycle: i.cycle, name: i.name, ...w })))

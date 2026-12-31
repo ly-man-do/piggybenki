@@ -328,6 +328,9 @@ describe("bills", () => {
     expect(d.next).toMatchObject({ date: "2027-01-14", unallocated: -176_514 });
     expect(d.overAllocated.length).toBe(6);
     expect(d.bills.map((b) => b.status)).toEqual(["overdue", "due"]);
+    // Today is December 30, so 30 days ahead is January 29.
+    for (const day of [29, 30]) await c.call("saveBill", billInput({ name: `Day ${day}`, firstDue: `2027-01-${day}`, dueDay: day }));
+    expect((await c.call("dashboard", {})).bills.map((b) => b.dueDate)).toEqual(["2026-12-05", "2027-01-05", "2027-01-29"]);
   });
 });
 

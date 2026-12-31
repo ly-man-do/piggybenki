@@ -62,7 +62,7 @@ export function Dashboard() {
                 </section>
               )}
               {d.hasBills && (
-                <Section title="Bills in the next two weeks" hint={d.bills.length ? undefined : "Nothing is due."} flush={d.bills.length > 0}>
+                <Section title="Bills due in the next 30 days" hint={d.bills.length ? undefined : "Nothing is due."} flush={d.bills.length > 0}>
                   {d.bills.length > 0 && <BillRows list={d.bills} />}
                 </Section>
               )}

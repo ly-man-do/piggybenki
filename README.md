@@ -1,6 +1,6 @@
 # piggybenki
 
-A self-hosted budget app. You enter income and expenses once, and it plans each paycheck. The full plan is in [docs/spec.md](docs/spec.md); this is version 2.3.3.
+A self-hosted budget app. You enter income and expenses once, and it plans each paycheck. The full plan is in [docs/spec.md](docs/spec.md); this is version 2.3.4.
 
 ## Run it
 

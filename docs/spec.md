@@ -29,7 +29,7 @@ Bank connections, initiating payments, tax calculation, native mobile apps and s
 
 | View | Purpose |
 |---|---|
-| Dashboard | Next check, unallocated amount, bills due, warnings |
+| Dashboard | Next check, unallocated amount, bills overdue or due in the next 30 days, warnings |
 | Expenses | Create and edit expenses and see their history |
 | Income | Record how each paycheck was used |
 | Bills | Recurring bills, due dates and payments |
@@ -386,3 +386,4 @@ Phase 2:
 | 0.8.1 | 2026-12-30 | Renamed the app piggybenki, always in lowercase |
 | 0.8.2 | 2026-12-30 | The bill form shows Paid from first and tucks the account with the company into an optional section |
 | 0.8.3 | 2026-12-30 | Income and bills are created at least six months ahead and always to the end of a year |
+| 0.8.4 | 2026-12-30 | Home shows bills due in the next 30 days |
