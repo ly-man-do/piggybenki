@@ -1,5 +1,5 @@
 import {
-  addDays, checksPerYear, clampRange, dateInMonth, isActiveOn, isBonus, isFundedBy, maxDate, payDates, perCheckAmount, scheduleOn, versionOn, yearOf,
+  addDays, checksPerYear, clampRange, dateInMonth, isActiveOn, isBonus, isFundedBy, payDates, perCheckAmount, scheduleOn, versionOn, yearOf,
   type Cadence, type ExpenseAmount, type ISODate, type WeekendRule,
 } from "@piggybenki/core";
 import { schema, type Tx } from "@piggybenki/data";
@@ -15,8 +15,8 @@ export const amountOf = (v: Version): ExpenseAmount =>
     ? { type: "percent", percentBp: v.percentBp! }
     : { type: "fixed", amountCents: v.amountCents!, frequency: v.frequency! };
 
-/** Checks are generated through the end of the year, and always at least six months ahead. */
-export const horizon = (from: ISODate): ISODate => maxDate(dateInMonth(yearOf(from), 12, 31), addDays(from, 183));
+/** Checks and bills are created at least six months ahead, and always to the end of a year, so no year is half filled in. */
+export const horizon = (from: ISODate): ISODate => dateInMonth(yearOf(addDays(from, 183)), 12, 31);
 
 /** Creates any check the schedules call for that does not exist yet, and fills in its lines. Safe to repeat. */
 export function generateChecks(tx: Tx, user: User): void {

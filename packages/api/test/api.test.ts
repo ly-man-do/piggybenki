@@ -279,7 +279,7 @@ describe("checks and expenses", () => {
     const fund = (await c.call("createIncome", { name: "Fund", kind: "investment", schedule: schedule({ cadence: { type: "quarterly", anchorDate: `${year}-03-31` }, amountCents: 40_000 }) })).id;
     const { checks, sources } = await c.call("listChecks", { year });
     expect(sources.map((s) => s.kind)).toEqual(["paycheck", "rental", "investment"]);
-    expect(checks.filter((x) => x.incomeSourceId === fund).map((x) => x.date)).toEqual([`${year}-03-31`, `${year}-06-30`]);
+    expect(checks.filter((x) => x.incomeSourceId === fund).map((x) => x.date)).toEqual([`${year}-03-31`, `${year}-06-30`, `${year}-09-30`, `${year}-12-31`]);
     // An expense can come from the payout at its own rate.
     const tax = (await c.call("createExpense", expense("Tax", fixed(40_000, "year"), { incomeSourceId: fund }))).id;
     expect((await line(c, `${year}-03-31`, tax))!.plannedCents).toBe(10_000);

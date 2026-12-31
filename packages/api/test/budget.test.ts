@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { addDays } from "@piggybenki/core";
 import { listBackups, openDatabase, schema, type Db } from "@piggybenki/data";
 import { createWeather, runJobs, type Input, type OperationName } from "../src/index.ts";
+import { horizon } from "../src/sync.ts";
 import { createApp, fixed, freezeClock, migrations, tempDir, type Client } from "./helper.ts";
 
 beforeAll(freezeClock);
@@ -34,6 +35,15 @@ describe("bills", () => {
     const next = (await year(2027)).map((i) => [i.dueDate, i.status]);
     expect(next[0]).toEqual(["2027-01-05", "due"]);
     expect(next[1]).toEqual(["2027-02-05", "upcoming"]);
+  });
+
+  test("a year is never half filled in, for bills or income", async () => {
+    expect(["2026-01-01", "2026-07-01", "2026-07-02", "2026-12-30", "2027-01-01"].map(horizon)).toEqual(["2026-12-31", "2026-12-31", "2027-12-31", "2027-12-31", "2027-12-31"]);
+    await income(c.call);
+    await c.call("saveBill", billInput({ firstDue: "2027-01-01" }));
+    expect((await year(2027)).map((i) => i.dueDate)).toEqual(Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}-01`));
+    expect((await c.call("listChecks", { year: 2027 })).checks.length).toBe(24);
+    expect([await year(2028), (await c.call("listChecks", { year: 2028 })).checks]).toEqual([[], []]);
   });
 
   test("warns when the linked expense sets aside less than the bill (criterion 4)", async () => {

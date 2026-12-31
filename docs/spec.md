@@ -385,3 +385,4 @@ Phase 2:
 | 0.8.0 | 2026-12-30 | Renamed the app Piggybonk. Added a welcome screen that explains how the app works |
 | 0.8.1 | 2026-12-30 | Renamed the app piggybenki, always in lowercase |
 | 0.8.2 | 2026-12-30 | The bill form shows Paid from first and tucks the account with the company into an optional section |
+| 0.8.3 | 2026-12-30 | Income and bills are created at least six months ahead and always to the end of a year |

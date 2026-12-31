@@ -1,6 +1,6 @@
 services:
   piggybenki:
-    image: piggybenki:2.3.2
+    image: piggybenki:2.3.3
     build: .
     ports: ["${PIGGYBENKI_PORT:-8080}:8080"] # set PIGGYBENKI_PORT if 8080 is taken
     volumes: ["./data:/data"]
