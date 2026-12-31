@@ -7,6 +7,7 @@ import { useAction, useCall } from "../client.ts";
 import { Button, Check, Dialog, Empty, FieldRow, Fold, Form, LastFour, Loaded, NARROW, PageHead, Row, Rows, Section, Segments, SelectField, Stepper, TextField, useMedia, useNotify, Warning, WarnText } from "../components.tsx";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { RangePicker, useRange, type Range } from "../range.tsx";
 import { cycleName, longDate, monthName, shortDate, shortMonth, useFormat } from "../session.tsx";
 import { DAYS } from "./ScheduleFields.tsx";
 import { money as readMoney } from "./CheckView.tsx";
@@ -52,12 +53,13 @@ const VIEWS = [["grid", "Months", Table2], ["list", "List", List], ["calendar", 
 
 export function Bills() {
   const [params, setParams] = useSearchParams();
-  const { today } = useFormat();
   const narrow = useMedia(NARROW);
-  const year = Number(params.get("year")) || Number(today().slice(0, 4));
   const chosen = params.get("view");
   const view = VIEWS.some(([v]) => v === chosen) ? chosen! : narrow ? "list" : "grid";
-  const query = useCall("listBills", { year });
+  // The calendar has its own month control.
+  const range = useRange(view === "calendar");
+  const year = range.input.year;
+  const query = useCall("listBills", range.input);
   const [editing, setEditing] = useState<Bill | "new" | null>(null);
   const opened = Number(params.get("open"));
   const set = (changes: Record<string, string | null>) => setParams((old) => {
@@ -77,8 +79,8 @@ export function Bills() {
             <PageHead title="Bills">
               {d.bills.length > 0 && (
                 <>
-                  {view !== "calendar" && <Stepper unit="year" atStart={year <= years[0]!} atEnd={year >= years.at(-1)!} onStep={(by) => set({ year: String(year + by) })}><strong className="font-medium">{year}</strong></Stepper>}
-                  <Segments label="View" className="max-md:order-1 max-md:w-full" value={view} options={VIEWS} onChange={(v) => set({ view: v })} />
+                  {view !== "calendar" && <RangePicker range={range} years={years} />}
+                  <Segments label="View" className="max-md:order-1 max-md:w-full" value={view} options={VIEWS} onChange={(v) => set({ view: v, ...(view === "calendar" && v !== view && { year: null }) })} />
                 </>
               )}
               <Button variant="primary" icon={Plus} onClick={() => setEditing("new")}>Add bill</Button>
@@ -87,9 +89,9 @@ export function Bills() {
               <Empty icon={CalendarCheck} title="No bills yet" text="Add each recurring bill once. piggybenki lists every due date, and warns you when a check does not set aside enough.">
                 <Button variant="primary" icon={Plus} onClick={() => setEditing("new")}>Add bill</Button>
               </Empty>
-            ) : view === "grid" ? <MonthGrid data={d} year={year} onOpen={open} onEdit={setEditing} />
-              : view === "list" ? <DueList data={d} onOpen={open} onEdit={setEditing} />
-              : <Calendar data={d} year={year} years={years} picked={params.get("month")} narrow={narrow} onPick={(m) => set({ month: m, year: m.slice(0, 4) })} onOpen={open} />}
+            ) : view === "grid" ? <MonthGrid data={d} range={range} onOpen={open} onEdit={setEditing} />
+              : view === "list" ? <DueList data={d} range={range} onOpen={open} onEdit={setEditing} />
+              : <Calendar data={d} year={year} years={years} picked={params.get("month") ?? params.get("start")} narrow={narrow} onPick={(m) => set({ month: m, year: m.slice(0, 4), span: null, start: null })} onOpen={open} />}
             {editing && <EditBill bill={editing === "new" ? null : editing} data={d} onClose={() => setEditing(null)} />}
             {instance && <EditInstance key={instance.id} instance={instance} data={d} onClose={() => set({ open: null })} />}
           </div>
@@ -101,20 +103,20 @@ export function Bills() {
 
 const describe = (i: Instance) => `${i.name}, ${cycleName(i.cycle)}: ${STATUS[i.status].label}, ${amountText(i)}${i.warnings.map((w) => `. ${w.text}`).join("")}`;
 
-function MonthGrid({ data, year, onOpen, onEdit }: { data: Data; year: number; onOpen: (id: number) => void; onEdit: (b: Bill) => void }) {
-  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+function MonthGrid({ data, range, onOpen, onEdit }: { data: Data; range: Range; onOpen: (id: number) => void; onEdit: (b: Bill) => void }) {
+  const { months } = range;
   const cells = Map.groupBy(data.instances, (i) => `${i.billId}:${i.cycle.slice(0, 7)}`);
   const accounts = new Map(data.accounts.map((a) => [a.id, a.label]));
-  const due = new Set(data.instances.filter((i) => i.cycle.startsWith(String(year))).map((i) => i.billId));
+  const due = new Set(data.instances.map((i) => i.billId));
   const shown = data.bills.filter((b) => due.has(b.id));
-  const idle = data.bills.filter((b) => !due.has(b.id) && (!b.endDate || b.endDate >= `${year}-01-01`));
+  const idle = data.bills.filter((b) => !due.has(b.id) && (!b.endDate || b.endDate >= `${range.start}-01`));
   const now = data.today.slice(0, 7);
   const scroller = useRef<HTMLDivElement>(null);
   // Opens at the current month, with a few earlier ones in view.
   useEffect(() => {
     const column = scroller.current?.querySelector<HTMLElement>("th.next");
     if (column) scroller.current!.scrollLeft = column.offsetLeft - Math.min(480, scroller.current!.clientWidth - column.offsetWidth);
-  }, [year]);
+  }, [range.start, range.span]);
   const onKey = (e: KeyboardEvent<HTMLTableElement>) => {
     const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     const from = (e.target as HTMLElement).closest<HTMLElement>("[data-cell]")?.dataset.cell?.split(":").map(Number);
@@ -123,7 +125,7 @@ function MonthGrid({ data, year, onOpen, onEdit }: { data: Data; year: number; o
     // A month can hold several bills when there is one for every check.
     const beside = step[0] === 0 ? null : (e.target as HTMLElement)[step[0]! > 0 ? "nextElementSibling" : "previousElementSibling"];
     if (beside instanceof HTMLElement) return beside.focus();
-    for (let r = from[0]! + step[0]!, c = from[1]! + step[1]!; r >= 0 && c >= 0 && r < shown.length && c < 12; r += step[0]!, c += step[1]!) {
+    for (let r = from[0]! + step[0]!, c = from[1]! + step[1]!; r >= 0 && c >= 0 && r < shown.length && c < months.length; r += step[0]!, c += step[1]!) {
       const next = e.currentTarget.querySelector<HTMLElement>(`[data-cell="${r}:${c}"]`);
       if (next) return next.focus();
     }
@@ -132,7 +134,7 @@ function MonthGrid({ data, year, onOpen, onEdit }: { data: Data; year: number; o
     <>
     {shown.length > 0 && <div className="sheet-scroll" ref={scroller}>
       <table className="sheet bills" onKeyDown={onKey}>
-        <thead><tr><th scope="col" className="corner">Bill</th>{months.map((m) => <th key={m} scope="col" className={m === now ? "next" : undefined}><span className="block px-3 py-2.5">{shortMonth(m)}</span></th>)}</tr></thead>
+        <thead><tr><th scope="col" className="corner">Bill</th>{months.map((m) => <th key={m} scope="col" className={m === now ? "next" : undefined}><span className="block px-3 py-2.5">{shortMonth(m)}{range.crossesYears && ` ${m.slice(0, 4)}`}</span></th>)}</tr></thead>
         <tbody>
           {shown.map((b, r) => (
             <tr key={b.id}>
@@ -156,7 +158,7 @@ function MonthGrid({ data, year, onOpen, onEdit }: { data: Data; year: number; o
         </tbody>
       </table>
     </div>}
-    {idle.length > 0 && <p className="text-xs text-muted-foreground">Nothing due in {year}: {idle.map((b, i) => <span key={b.id}>{i > 0 && ", "}<button type="button" className="link font-normal" onClick={() => onEdit(b)}>{b.name}</button></span>)}</p>}
+    {idle.length > 0 && <p className="text-xs text-muted-foreground">Nothing due in {range.label}: {idle.map((b, i) => <span key={b.id}>{i > 0 && ", "}<button type="button" className="link font-normal" onClick={() => onEdit(b)}>{b.name}</button></span>)}</p>}
     </>
   );
 }
@@ -190,13 +192,13 @@ export function BillRows({ list, onOpen }: { list: Instance[]; onOpen?: (id: num
   );
 }
 
-function DueList({ data, onOpen, onEdit }: { data: Data; onOpen: (id: number) => void; onEdit: (b: Bill) => void }) {
+function DueList({ data, range, onOpen, onEdit }: { data: Data; range: Range; onOpen: (id: number) => void; onEdit: (b: Bill) => void }) {
   const [showPaid, setShowPaid] = useState(false);
   const rows = data.instances.filter((i) => showPaid || (i.status !== "paid" && i.status !== "not_applicable"));
   return (
     <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
       <Check checked={showPaid} onChange={setShowPaid}>Show paid and not applicable</Check>
-      {!rows.length && <p className="text-muted-foreground">Nothing is waiting to be paid this year.</p>}
+      {!rows.length && <p className="text-muted-foreground">Nothing is waiting to be paid in {range.label}.</p>}
       {[...Map.groupBy(rows, (i) => i.dueDate.slice(0, 7))].map(([month, list]) => <Section key={month} title={monthName(month)} flush><BillRows list={list} onOpen={onOpen} /></Section>)}
       <Fold summary={`All bills (${data.bills.length})`}>
         <Card className="py-0"><Rows>{data.bills.map((b) => <Row key={b.id}><button type="button" className="name-link" onClick={() => onEdit(b)}>{b.name}</button> <span className="text-muted-foreground">{[INTERVAL_LABEL[b.intervalMonths], b.percentBp !== null && `${formatPercent(b.percentBp)} of checks`, billAccount(b), b.endDate && `ends ${longDate(b.endDate)}`].filter(Boolean).join(", ")}</span></Row>)}</Rows></Card>

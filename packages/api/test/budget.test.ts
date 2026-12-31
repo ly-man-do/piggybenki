@@ -37,6 +37,16 @@ describe("bills", () => {
     expect(next[1]).toEqual(["2027-02-05", "upcoming"]);
   });
 
+  test("a few months can be shown, even across years", async () => {
+    await income(c.call, "2026-11-01");
+    await c.call("saveBill", billInput({ firstDue: "2026-11-05", dueDay: 5 }));
+    const show = async (input: Input<"listBills">) => [(await c.call("listBills", input)).instances.map((i) => i.dueDate), (await c.call("listChecks", input)).checks.map((x) => x.date)];
+    expect(await show({ year: 2026, month: 12, months: 3 })).toEqual([["2026-12-05", "2027-01-05", "2027-02-05"], ["2026-12-14", "2026-12-28", "2027-01-14", "2027-01-28", "2027-02-14", "2027-02-28"]]);
+    expect(await show({ year: 2027, month: 3, months: 1 })).toEqual([["2027-03-05"], ["2027-03-14", "2027-03-28"]]);
+    expect(await show({ year: 2026 })).toEqual(await show({ year: 2026, month: 1, months: 12 }));
+    expect((await c.raw("listBills", { year: 2026, month: 13 })).status).toBe(400);
+  });
+
   test("a year is never half filled in, for bills or income", async () => {
     expect(["2026-01-01", "2026-07-01", "2026-07-02", "2026-12-30", "2027-01-01"].map(horizon)).toEqual(["2026-12-31", "2026-12-31", "2027-12-31", "2027-12-31", "2027-12-31"]);
     await income(c.call);

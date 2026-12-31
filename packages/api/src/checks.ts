@@ -49,10 +49,10 @@ const present = (c: Paycheck, lines: Line[]) => ({
 const oneOff = z.object({ label: input.label("a name"), amountCents: input.signedCents });
 
 export const checks = {
-  listChecks: operation(z.object({ year: z.number().int().min(1970).max(2199) }), ({ db, user }, { year }) => {
+  listChecks: operation(input.months, ({ db, user }, { start, end }) => {
     const mine = and(eq(paycheck.userId, user.id), isNull(paycheck.removedAt));
     const rows = db.select().from(paycheck)
-      .where(and(mine, gte(paycheck.date, `${year}-01-01`), lte(paycheck.date, `${year}-12-31`)))
+      .where(and(mine, gte(paycheck.date, `${start}-01`), lte(paycheck.date, `${end}-31`)))
       .orderBy(asc(paycheck.date), asc(paycheck.id)).all();
     const lines = rows.length
       ? Map.groupBy(db.select().from(checkLine).where(inArray(checkLine.paycheckId, rows.map((r) => r.id))).orderBy(checkLine.id).all(), (l) => l.paycheckId)

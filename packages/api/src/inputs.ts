@@ -1,4 +1,4 @@
-import { FREQUENCIES, isISODate, isTimeZone, WEEKEND_RULES } from "@piggybenki/core";
+import { addMonths, FREQUENCIES, isISODate, isTimeZone, WEEKEND_RULES } from "@piggybenki/core";
 import { z } from "zod";
 
 const MAX_CENTS = 100_000_000_00;
@@ -45,3 +45,10 @@ export const accountNickname = z.string().trim().max(120, "Use 120 characters or
 export const last4 = z.string().trim().regex(/^(\d{4})?$/, "Enter exactly the last four digits of the account, or leave it empty.").default("");
 /** Zero would be a bill that is never owed. */
 export const percentBp = z.number().int().min(1, "Enter a percent above 0.").max(10_000, "Enter a percent up to 100.");
+
+/** Some months in a row, from January of a year unless it says otherwise. `end` is the last month. */
+export const months = z.object({ year: z.number().int().min(1970).max(2199), month: z.number().int().min(1).max(12).default(1), months: z.number().int().min(1).max(12).default(12) })
+  .transform(({ year, month, months }) => {
+    const start = `${year}-${String(month).padStart(2, "0")}`;
+    return { start, end: addMonths(`${start}-01`, months - 1).slice(0, 7) };
+  });

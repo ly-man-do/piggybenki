@@ -281,6 +281,8 @@ Built this way from the start so Phase 2 reuses it:
 | 2.1 | Reminders for due bills, with browser notifications |
 | 2.2 | Several kinds of income, such as paychecks, rent and investment payouts |
 | 2.3 | New name, piggybenki, and a welcome screen: shown once to each person, then from How it works in the menu |
+| 2.4 | The Expenses page becomes Budget |
+| 2.5 | Bills and Income show 1, 3 or 6 months, or a year |
 
 ### Phase 2: Desktop app
 | App version | Scope |
@@ -388,3 +390,4 @@ Phase 2:
 | 0.8.3 | 2026-12-30 | Income and bills are created at least six months ahead and always to the end of a year |
 | 0.8.4 | 2026-12-30 | Home shows bills due in the next 30 days |
 | 0.9.0 | 2026-12-30 | Renamed the Expenses page to Budget. Its items are still called expenses, and old links still work |
+| 0.9.1 | 2026-12-30 | Bills and Income can show 1, 3 or 6 months from the current month, or a calendar year. The choice is kept on each device |

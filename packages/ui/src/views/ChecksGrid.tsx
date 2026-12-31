@@ -2,13 +2,14 @@ import { CalendarClock, Lock, TriangleAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useCall } from "../client.ts";
-import { Empty, Loaded, PageHead, Stepper, Warning } from "../components.tsx";
+import { Empty, Loaded, PageHead, Warning } from "../components.tsx";
+import { RangePicker, useRange } from "../range.tsx";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Kbd } from "@/components/ui/kbd";
 import { shortDate, useFormat, weekday } from "../session.tsx";
 import { IncomeActions } from "./IncomeSources.tsx";
 import { LineEditor } from "./line.tsx";
-import { usedAmount } from "@piggybenki/core";
+import { addMonths, usedAmount } from "@piggybenki/core";
 
 export const NoChecks = () => (
   <Empty icon={CalendarClock} title="No income yet" text="Add a paycheck, rent, an investment payout or any other income. piggybenki creates each payment from its schedule.">
@@ -20,27 +21,31 @@ export function ChecksGrid() {
   const { amount, money, today } = useFormat();
   const [params, setParams] = useSearchParams();
   const now = today();
-  const year = Number(params.get("year")) || Number(now.slice(0, 4));
-  const query = useCall("listChecks", { year });
+  const range = useRange();
+  const query = useCall("listChecks", range.input);
   const nextColumn = useRef<HTMLTableCellElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const loadedYear = query.isPlaceholderData ? undefined : query.data?.checks[0]?.date.slice(0, 4);
+  const loaded = !query.isPlaceholderData && query.data?.checks.length ? `${range.start}:${range.span}` : undefined;
+  const current = range.start <= now.slice(0, 7) && now.slice(0, 7) <= range.end;
 
   useEffect(() => {
     const column = nextColumn.current;
     if (!scroller.current) return;
     if (column) scroller.current.scrollLeft = column.offsetLeft - 360;
-    // Every check this year has passed, so open at the latest.
-    else if (loadedYear === now.slice(0, 4)) scroller.current.scrollLeft = scroller.current.scrollWidth;
-  }, [loadedYear, now]);
+    // Every check shown has passed, so open at the latest.
+    else if (loaded && current) scroller.current.scrollLeft = scroller.current.scrollWidth;
+  }, [loaded, current]);
 
-  // With nothing in the current year, start at the nearest year that has checks.
+  // With nothing to show yet, start at the nearest year that has checks: its first months, or its last ones if it has passed.
   const years = query.data?.years ?? [];
-  const fallback = !params.has("year") && !query.isPlaceholderData && years.length > 0 && !years.includes(year)
+  const { year } = range.input;
+  const nearest = !range.chosen && !query.isPlaceholderData && query.data?.checks.length === 0 && years.length > 0 && !years.includes(year)
     ? years.reduce((a, b) => (Math.abs(b - year) < Math.abs(a - year) ? b : a)) : null;
+  const fallback = nearest && (nearest > year ? `${nearest}-01` : addMonths(`${nearest}-12-01`, 1 - range.span).slice(0, 7));
+  const { go } = range;
   useEffect(() => {
-    if (fallback) setParams({ year: String(fallback) }, { replace: true });
-  }, [fallback, setParams]);
+    if (fallback) go(fallback);
+  }, [fallback]);
 
   return (
     <Loaded query={query}>
@@ -51,22 +56,21 @@ export function ChecksGrid() {
         const expenses = only ? every.filter((e) => checks.some((c) => c.lines.some((l) => l.expenseId === e.id))) : every;
         const next = checks.find((c) => c.date >= now);
         const hasOneOffs = checks.some((c) => c.lines.some((l) => l.expenseId === null));
-        const go = (y: number) => setParams({ year: String(y), ...(only && { from: String(only.id) }) });
         return (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
             <PageHead title="Income">
-              <Stepper unit="year" atStart={year <= years[0]!} atEnd={year >= years.at(-1)!} onStep={(by) => go(year + by)}><strong className="font-medium">{year}</strong></Stepper>
+              <RangePicker range={range} years={years} />
               {sources.length > 1 && (
-                <NativeSelect aria-label="Show income from" value={only?.id ?? ""} onChange={(e) => setParams({ year: String(year), ...(e.target.value && { from: e.target.value }) })}>
+                <NativeSelect aria-label="Show income from" value={only?.id ?? ""} onChange={(e) => setParams((old) => { const p = new URLSearchParams(old); if (e.target.value) p.set("from", e.target.value); else p.delete("from"); return p; })}>
                   <option value="">All income</option>{sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </NativeSelect>
               )}
               <IncomeActions className="ml-auto" />
             </PageHead>
             <p className="text-xs text-muted-foreground"><Kbd>Enter</Kbd> and arrows move. <Kbd>D</Kbd> done, <Kbd>S</Kbd> skipped, <Kbd>P</Kbd> pending.</p>
-            {only && !checks.length && <p className="text-muted-foreground">Nothing from {only.name} in {year}.</p>}
-            {!every.length && <Warning>This income has no expenses yet. <Link className="link" to="/budget">Plan your budget</Link></Warning>}
-            <div className="sheet-scroll" ref={scroller}>
+            {!checks.length && <p className="text-muted-foreground">{only ? `Nothing from ${only.name}` : "No income"} in {range.label}.</p>}
+            {checks.length > 0 && !every.length && <Warning>This income has no expenses yet. <Link className="link" to="/budget">Plan your budget</Link></Warning>}
+            {checks.length > 0 && <div className="sheet-scroll" ref={scroller}>
               <table className="sheet" data-grid>
                 <thead>
                   <tr>
@@ -123,7 +127,7 @@ export function ChecksGrid() {
                   </tr>
                 </tfoot>
               </table>
-            </div>
+            </div>}
           </div>
         );
       }}

@@ -97,7 +97,7 @@
 .ledger tbody th { height: auto; padding-block: 8px; }
 
 /* Pay and bill grids, with fixed headers, names and totals. */
-.sheet-scroll { overflow: auto; max-height: calc(100dvh - 110px); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.sheet-scroll { overflow: auto; width: fit-content; max-width: 100%; max-height: calc(100dvh - 110px); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
 .sheet { position: relative; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .sheet :is(th, td) { height: 34px; padding: 0; border-bottom: 1px solid var(--border); background: var(--card); text-align: right; white-space: nowrap; }
 .sheet :is(tbody, tfoot) th, .sheet .corner { position: sticky; left: 0; z-index: 2; min-width: 148px; max-width: 200px; padding: 0 14px; border-right: 1px solid var(--border); text-align: left; font-weight: 500; }

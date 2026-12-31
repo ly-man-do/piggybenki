@@ -1,1 +1,1 @@
-{ "name": "@piggybenki/core", "version": "2.4.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./workbook": "./src/workbook.ts" }, "dependencies": { "fflate": "0.8.4" } }
+{ "name": "@piggybenki/core", "version": "2.5.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./workbook": "./src/workbook.ts" }, "dependencies": { "fflate": "0.8.4" } }

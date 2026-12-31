@@ -161,14 +161,14 @@ const billInput = z.object({
   .refine((v) => v.percentBp === null || v.expectedCents === null, "Enter either an amount or a percent, not both.");
 
 export const bills = {
-  listBills: operation(z.object({ year: z.number().int().min(1970).max(2199) }), ({ db, user }, { year }) => {
+  listBills: operation(input.months, ({ db, user }, { start, end }) => {
     const all = db.select().from(bill).where(eq(bill.userId, user.id)).orderBy(bill.name).all();
     const rows = db.select().from(billInstance).where(eq(billInstance.userId, user.id)).orderBy(asc(billInstance.dueDate), asc(billInstance.id)).all();
     return {
       today: today(user),
       years: [...new Set(rows.map((i) => Number(i.cycle.slice(0, 4))))].sort(),
       bills: all.map(({ userId: _, createdAt: __, ...b }) => b),
-      instances: present(db, user, rows.filter((i) => i.cycle.startsWith(`${year}-`)), loadBudget(db, user)),
+      instances: present(db, user, rows.filter((i) => cycleOf(i.cycle) >= start && cycleOf(i.cycle) <= end), loadBudget(db, user)),
       accounts: db.select({ id: account.id, name: account.name, last4: account.last4 }).from(account).where(eq(account.userId, user.id)).orderBy(account.name, account.last4).all()
         .map((a) => ({ ...a, label: accountLabel(a) })),
       sources: db.select({ id: incomeSource.id, name: incomeSource.name, isPrimary: incomeSource.isPrimary }).from(incomeSource).where(eq(incomeSource.userId, user.id)).orderBy(incomeSource.id).all(),

@@ -1,5 +1,5 @@
 {
-  "name": "@piggybenki/data", "version": "2.4.0", "private": true, "type": "module",
+  "name": "@piggybenki/data", "version": "2.5.0", "private": true, "type": "module",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "generate": "drizzle-kit generate" },
   "dependencies": { "@piggybenki/core": "workspace:*", "drizzle-orm": "0.45.4" },
