@@ -23,7 +23,7 @@ export function ExpenseView({ id }: { id: number }) {
 
   return (
     <div className="grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-4">
-      <Link className="name-link flex w-fit items-center gap-1 text-muted-foreground" to="/expenses"><ChevronLeft aria-hidden className="size-4" />Expenses</Link>
+      <Link className="name-link flex w-fit items-center gap-1 text-muted-foreground" to="/budget"><ChevronLeft aria-hidden className="size-4" />Budget</Link>
       <Loaded query={history}>
         {(h) => (
           <>

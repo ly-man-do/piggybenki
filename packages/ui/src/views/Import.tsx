@@ -188,7 +188,7 @@ function Review({ plan, existing, onDone, onCancel }: { plan: WorkbookPlan; exis
       </Section>
       <Section title="Bills" hint="Months with nothing in the sheet, before today, are marked not applicable. Empty an amount for a bill that varies, or enter a percent of your checks, such as 10%." flush>
         <Table className="ledger text">
-          <TableHeader><TableRow><TableHead scope="col">Bill</TableHead><TableHead scope="col">Import as</TableHead><TableHead scope="col">Amount</TableHead><TableHead scope="col">Frequency</TableHead><TableHead scope="col">First due</TableHead><TableHead scope="col">Set aside in</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead scope="col">Bill</TableHead><TableHead scope="col">Import as</TableHead><TableHead scope="col">Amount</TableHead><TableHead scope="col">Frequency</TableHead><TableHead scope="col">First due</TableHead><TableHead scope="col">Budget expense</TableHead></TableRow></TableHeader>
           <TableBody>{plan.bills.map((b) => {
             const edit = bills[b.key]!;
             const off = edit.choice !== "new";

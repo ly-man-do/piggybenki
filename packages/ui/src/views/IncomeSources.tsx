@@ -110,7 +110,7 @@ function ChangeSchedule({ source, onClose }: { source: Source; onClose: () => vo
     notify({ text: [
       "Schedule changed.",
       keptChecks > 0 && `${plural(keptChecks, source.kind === "paycheck" ? "check" : "payment")} you had already worked on ${keptChecks === 1 ? "was" : "were"} kept.`,
-      toReview > 0 && `Review ${plural(toReview, "per-check amount")} in Expenses.`,
+      toReview > 0 && `Review ${plural(toReview, "per-check amount")} in Budget.`,
     ].filter(Boolean).join(" ") });
   };
   return (

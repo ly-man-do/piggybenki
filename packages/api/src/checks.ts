@@ -33,7 +33,7 @@ function ownLine(tx: Tx, user: User, id: number): Line {
 
 function ownOneOff(tx: Tx, user: User, id: number): Line {
   const row = ownLine(tx, user, id);
-  if (row.expenseId !== null) throw new AppError("invalid", "This line comes from an expense. Change it in Expenses.");
+  if (row.expenseId !== null) throw new AppError("invalid", "This line comes from an expense. Change it in Budget.");
   return row;
 }
 

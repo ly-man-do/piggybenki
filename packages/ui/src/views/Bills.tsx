@@ -341,7 +341,7 @@ function EditBill({ bill, data, onClose }: { bill: Bill | null; data: Data; onCl
         </SelectField>
         <Check checked={f.autopay} onChange={(checked) => setF({ ...f, autopay: checked })}>Paid automatically</Check>
         {f.autopay && <Check checked={f.autoMark} onChange={(checked) => setF({ ...f, autoMark: checked })}>Mark it paid on the due date without asking me</Check>}
-        <SelectField label="Set aside in" value={f.expenseId ?? ""} onChange={(e) => setF({ ...f, expenseId: id(e.target.value) })} hint="The expense your checks fund for this bill. piggybenki warns you when it is not enough.">
+        <SelectField label="Budget expense" value={f.expenseId ?? ""} onChange={(e) => setF({ ...f, expenseId: id(e.target.value) })} hint="Where your checks set money aside for this bill. piggybenki warns you when it is not enough.">
           <option value="">No expense</option>{data.expenses.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
         </SelectField>
         <Fold summary="Your account with this company (optional)" open={Boolean(bill?.accountNickname || bill?.accountLast4)}>

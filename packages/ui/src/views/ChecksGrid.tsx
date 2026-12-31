@@ -65,7 +65,7 @@ export function ChecksGrid() {
             </PageHead>
             <p className="text-xs text-muted-foreground"><Kbd>Enter</Kbd> and arrows move. <Kbd>D</Kbd> done, <Kbd>S</Kbd> skipped, <Kbd>P</Kbd> pending.</p>
             {only && !checks.length && <p className="text-muted-foreground">Nothing from {only.name} in {year}.</p>}
-            {!every.length && <Warning>This income has no expenses yet. <Link className="link" to="/expenses">Add your expenses</Link></Warning>}
+            {!every.length && <Warning>This income has no expenses yet. <Link className="link" to="/budget">Plan your budget</Link></Warning>}
             <div className="sheet-scroll" ref={scroller}>
               <table className="sheet" data-grid>
                 <thead>
@@ -86,7 +86,7 @@ export function ChecksGrid() {
                 <tbody>
                   {expenses.map((e, r) => (
                     <tr key={e.id}>
-                      <th scope="row"><Link className="name-link" to={`/expenses/${e.id}`}>{e.name}</Link></th>
+                      <th scope="row"><Link className="name-link" to={`/budget/${e.id}`}>{e.name}</Link></th>
                       {checks.map((c, i) => {
                         const line = c.lines.find((l) => l.expenseId === e.id);
                         return (

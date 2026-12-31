@@ -42,7 +42,7 @@ const NAV = [
   { to: "/", label: "Home", icon: House, main: true, account: false },
   { to: "/income", label: "Income", icon: Banknote, main: true, account: false },
   { to: "/bills", label: "Bills", icon: CalendarCheck, main: true, account: false },
-  { to: "/expenses", label: "Expenses", icon: Receipt, main: true, account: false },
+  { to: "/budget", label: "Budget", icon: Receipt, main: true, account: false },
   { to: "/reminders", label: "Reminders", icon: Bell, main: false, account: false },
   { to: "/utilities", label: "Utilities", icon: Zap, main: false, account: false },
   { to: "/estimator", label: "Estimator", icon: Calculator, main: false, account: false },
@@ -71,10 +71,11 @@ function SignedIn() {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/income" element={narrow ? <CheckView id={null} /> : <ChecksGrid />} />
         <Route path="/income/:id" element={<WithId view={CheckView} />} />
-        <Route path="/checks/*" element={<OldChecks />} />
+        <Route path="/checks/*" element={<Moved from="/checks" to="/income" />} />
+        <Route path="/expenses/*" element={<Moved from="/expenses" to="/budget" />} />
         <Route path="/bills" element={<Bills />} />
-        <Route path="/expenses" element={<Expenses />} />
-        <Route path="/expenses/:id" element={<WithId view={ExpenseView} />} />
+        <Route path="/budget" element={<Expenses />} />
+        <Route path="/budget/:id" element={<WithId view={ExpenseView} />} />
         <Route path="/reminders" element={<Reminders />} />
         <Route path="/utilities" element={<Utilities />} />
         <Route path="/estimator" element={<Estimator />} />
@@ -181,10 +182,10 @@ function More({ onSignOut }: { onSignOut: () => void }) {
   );
 }
 
-/** Income used to be called Checks, so old bookmarks still open. */
-function OldChecks() {
+/** Income used to be called Checks, and Budget was Expenses, so old bookmarks still open. */
+function Moved({ from, to }: { from: string; to: string }) {
   const { pathname, search } = useLocation();
-  return <Navigate to={pathname.replace(/^\/checks/, "/income") + search} replace />;
+  return <Navigate to={to + pathname.slice(from.length) + search} replace />;
 }
 
 function WithId({ view: View }: { view: (props: { id: number }) => ReactNode }) {

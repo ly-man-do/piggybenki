@@ -30,7 +30,7 @@ Bank connections, initiating payments, tax calculation, native mobile apps and s
 | View | Purpose |
 |---|---|
 | Dashboard | Next check, unallocated amount, bills overdue or due in the next 30 days, warnings |
-| Expenses | Create and edit expenses and see their history |
+| Budget | Create and edit expenses and see their history. Each item is called an expense |
 | Income | Record how each paycheck was used |
 | Bills | Recurring bills, due dates and payments |
 | Reminders | Unpaid bills that are due soon or overdue, and notification settings |
@@ -69,7 +69,7 @@ The time zone sets what "today" means for due dates and how weather hours are sh
 - An income with no set schedule cannot be primary, and can only fund expenses entered per check or as a percent.
 - Changing schedules creates a new one from an effective date. Past checks stay as they were.
 
-## 4. Expenses
+## 4. Budget and expenses
 
 ### Fields
 - Name, category, notes
@@ -387,3 +387,4 @@ Phase 2:
 | 0.8.2 | 2026-12-30 | The bill form shows Paid from first and tucks the account with the company into an optional section |
 | 0.8.3 | 2026-12-30 | Income and bills are created at least six months ahead and always to the end of a year |
 | 0.8.4 | 2026-12-30 | Home shows bills due in the next 30 days |
+| 0.9.0 | 2026-12-30 | Renamed the Expenses page to Budget. Its items are still called expenses, and old links still work |

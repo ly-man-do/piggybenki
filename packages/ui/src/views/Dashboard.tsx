@@ -34,7 +34,7 @@ export function Dashboard() {
         {(d) => {
           const steps = [
             { done: d.hasIncome, to: "/income", text: "Add your income" },
-            { done: d.hasExpenses, to: "/expenses", text: "Add your expenses" },
+            { done: d.hasExpenses, to: "/budget", text: "Plan your budget" },
             { done: d.hasBills, to: "/bills", text: "Add your bills" },
           ];
           const alerts = d.overAllocated.length + d.warnings.length + (d.toReview ? 1 : 0);
@@ -70,7 +70,7 @@ export function Dashboard() {
                 <Section title="Needs attention">
                   <Alerts>
                     {d.overAllocated.map((c) => <AlertItem key={c.id}><Link className="link" to={`/income/${c.id}`}>The {longDate(c.date)} {payWord(c.kind)}</Link> is planned over by {money(c.cents)}.</AlertItem>)}
-                    {d.toReview > 0 && <AlertItem>Your pay schedule changed. <Link className="link" to="/expenses">Review the amounts entered per check</Link></AlertItem>}
+                    {d.toReview > 0 && <AlertItem>Your pay schedule changed. <Link className="link" to="/budget">Review the amounts entered per check</Link></AlertItem>}
                     <BillWarnings warnings={d.warnings} />
                   </Alerts>
                 </Section>

@@ -41,7 +41,7 @@ export function Expenses() {
         };
         return (
           <div className="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-4">
-            <PageHead title="Expenses"><Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>Add expense</Button></PageHead>
+            <PageHead title="Budget"><Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>Add expense</Button></PageHead>
             {!steady.length && items.length > 0 && (
               <Warning>piggybenki needs an income with a schedule to work out these amounts. <Link className="link" to="/income">Add income</Link></Warning>
             )}
@@ -50,13 +50,13 @@ export function Expenses() {
                 <p>Your pay schedule changed. Amounts entered per check stay as they are, so check that these are still right.</p>
                 <ul className="mt-2 grid gap-2">
                   {review.map((i) => (
-                    <li key={i.id} className="flex flex-wrap items-center gap-2"><Link className="link" to={`/expenses/${i.id}`}>{i.name}</Link> {describe(i.amount)} <Button onClick={() => keep.mutate({ id: i.id })}>Keep amount</Button></li>
+                    <li key={i.id} className="flex flex-wrap items-center gap-2"><Link className="link" to={`/budget/${i.id}`}>{i.name}</Link> {describe(i.amount)} <Button onClick={() => keep.mutate({ id: i.id })}>Keep amount</Button></li>
                   ))}
                 </ul>
               </Warning>
             )}
             {!items.length ? (
-              <Empty icon={Receipt} title="No expenses yet" text="Enter each amount once, at whatever frequency you pay it. piggybenki works out what each check sets aside.">
+              <Empty icon={Receipt} title="No budget yet" text="Add an expense for each thing you set money aside for. Enter each amount once, at whatever frequency you pay it. piggybenki works out what each check sets aside.">
                 <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>Add expense</Button>
               </Empty>
             ) : (
@@ -67,7 +67,7 @@ export function Expenses() {
                     {live.map((i, index) => (
                       <TableRow key={i.id}>
                         <TableHead scope="row">
-                          <Link className="name-link" to={`/expenses/${i.id}`}>{i.name}</Link>
+                          <Link className="name-link" to={`/budget/${i.id}`}>{i.name}</Link>
                           <span className="sub">
                             {[describe(i.amount, i.allIncome), i.category, i.state === "upcoming" && `starts ${longDate(i.startDate)}`, i.endDate && `ends ${longDate(i.endDate)}`,
                               i.next && `${describe(i.next.amount, i.next.allIncome)} from ${longDate(i.next.effectiveDate)}`,
@@ -103,7 +103,7 @@ export function Expenses() {
             )}
             {ended.length > 0 && (
               <Fold summary={`Ended expenses (${ended.length})`}>
-                <Card className="py-0"><Rows>{ended.map((i) => <Row key={i.id}><Link className="name-link" to={`/expenses/${i.id}`}>{i.name}</Link> <span className="text-muted-foreground">ended {longDate(i.endDate!)}</span></Row>)}</Rows></Card>
+                <Card className="py-0"><Rows>{ended.map((i) => <Row key={i.id}><Link className="name-link" to={`/budget/${i.id}`}>{i.name}</Link> <span className="text-muted-foreground">ended {longDate(i.endDate!)}</span></Row>)}</Rows></Card>
               </Fold>
             )}
             {adding && <AddExpense categories={[...new Set(items.map((i) => i.category).filter(Boolean))]} onClose={() => setAdding(false)} />}

@@ -17,7 +17,7 @@ const EXAMPLE: { name: string; amount: ExpenseAmount }[] = [
 
 const STEPS: { icon: LucideIcon; title: string; to: string; link: string; text: string }[] = [
   { icon: Banknote, title: "Add your income", to: "/income", link: "Income", text: "Paychecks, rent, investment payouts and anything else. Each one has its own schedule, and piggybenki creates its payments ahead of time." },
-  { icon: Receipt, title: "Add your expenses", to: "/expenses", link: "Expenses", text: "An expense is what you set aside. Enter it once, by the check, month, 6 months or year, or as a percent. piggybenki puts its share on each check from the income that pays for it." },
+  { icon: Receipt, title: "Plan your budget", to: "/budget", link: "Budget", text: "Add an expense for each thing you set money aside for. Enter it once, by the check, month, 6 months or year, or as a percent. piggybenki puts its share on each check from the income that pays for it." },
   { icon: CalendarCheck, title: "Add your bills", to: "/bills", link: "Bills", text: "A bill is what you owe and when. Link it to the expense that saves for it, and you are warned if you are not setting aside enough." },
   { icon: CircleCheck, title: "Work through each check", to: "/income", link: "Income", text: "When you are paid, mark each line done as you move the money, then close the check. Closed checks stay as they were, even if your plan changes." },
 ];
