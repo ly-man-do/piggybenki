@@ -252,7 +252,7 @@ const billAccount = (b: Bill) => [b.accountNickname, b.accountLast4 && `${b.acco
 function EditInstance({ instance: i, data, onClose, paying = false }: { instance: Instance; data?: Data; onClose: () => void; paying?: boolean }) {
   const bill = data?.bills.find((b) => b.id === i.billId);
   const from = data?.accounts.find((a) => a.id === bill?.accountId)?.label;
-  const details = bill ? [["Account", billAccount(bill)], ["Paid from", from], ["Autopay", bill.autopay ? "Yes" : ""]].filter(([, v]) => v) : [];
+  const details = bill ? [["Account with the company", billAccount(bill)], ["Paid from", from], ["Autopay", bill.autopay ? "Yes" : ""]].filter(([, v]) => v) : [];
   const edit = useInstanceEdit();
   const { today } = useFormat();
   const [amount, setAmount] = useState(i.actualCents === null ? "" : formatAmount(i.actualCents));
@@ -336,18 +336,20 @@ function EditBill({ bill, data, onClose }: { bill: Bill | null; data: Data; onCl
         {perCheck && <p className="text-xs text-muted-foreground">{kind === "percent" ? "Takes the percent from the take-home amount of each check, due the day you are paid." : "One bill for each check, due the day you are paid."}</p>}
         {kind === "percent" && !perCheck && <p className="text-xs text-muted-foreground">{f.intervalMonths === 1 ? "Counts the take-home amount of every check dated in the month the bill is due." : "Counts the take-home amount of every check since the month after the last bill, through the month this one is due."}</p>}
         {monthEnd && <Check checked={f.lastDay} onChange={(checked) => setF({ ...f, lastDay: checked })}>Due on the last day of every month</Check>}
-        <FieldRow>
-          <TextField label="Account nickname" placeholder="Family plan" value={f.accountNickname} onChange={(e) => setF({ ...f, accountNickname: e.target.value })} />
-          <LastFour value={f.accountLast4} onChange={(accountLast4) => setF({ ...f, accountLast4 })} />
-        </FieldRow>
-        <SelectField label="Set aside in" value={f.expenseId ?? ""} onChange={(e) => setF({ ...f, expenseId: id(e.target.value) })} hint="The expense your checks fund for this bill. piggybenki warns you when it is not enough.">
-          <option value="">No expense</option>{data.expenses.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-        </SelectField>
         <SelectField label="Paid from" value={f.accountId ?? ""} onChange={(e) => setF({ ...f, accountId: id(e.target.value) })} hint="Add accounts in Settings.">
           <option value="">Not set</option>{data.accounts.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </SelectField>
         <Check checked={f.autopay} onChange={(checked) => setF({ ...f, autopay: checked })}>Paid automatically</Check>
         {f.autopay && <Check checked={f.autoMark} onChange={(checked) => setF({ ...f, autoMark: checked })}>Mark it paid on the due date without asking me</Check>}
+        <SelectField label="Set aside in" value={f.expenseId ?? ""} onChange={(e) => setF({ ...f, expenseId: id(e.target.value) })} hint="The expense your checks fund for this bill. piggybenki warns you when it is not enough.">
+          <option value="">No expense</option>{data.expenses.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+        </SelectField>
+        <Fold summary="Your account with this company (optional)" open={Boolean(bill?.accountNickname || bill?.accountLast4)}>
+          <FieldRow>
+            <TextField label="Nickname with the company" placeholder="Family plan" value={f.accountNickname} onChange={(e) => setF({ ...f, accountNickname: e.target.value })} />
+            <LastFour label="Last 4 with the company" value={f.accountLast4} onChange={(accountLast4) => setF({ ...f, accountLast4 })} />
+          </FieldRow>
+        </Fold>
         <FieldRow>
           <TextField label="Ends (optional)" type="date" value={f.endDate} onChange={(e) => setF({ ...f, endDate: e.target.value })} />
           <TextField label="Category (optional)" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />

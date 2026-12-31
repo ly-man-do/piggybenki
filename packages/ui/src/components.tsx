@@ -187,8 +187,9 @@ export const Figures = ({ items }: { items: { label: ReactNode; value: ReactNode
   </dl>
 );
 
-export const Fold = ({ summary, children }: { summary: ReactNode; children: ReactNode }) => (
-  <details className="group/fold">
+/** `open` is how it starts. It also opens when a field inside needs fixing, so the message has somewhere to show. */
+export const Fold = ({ summary, open, children }: { summary: ReactNode; open?: boolean; children: ReactNode }) => (
+  <details className="group/fold" open={open} onInvalidCapture={(e) => { e.currentTarget.open = true; }}>
     <summary className="flex w-fit list-none items-center gap-1.5 rounded-sm py-1 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"><ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform group-open/fold:rotate-90" />{summary}</summary>
     <div className="mt-3">{children}</div>
   </details>
@@ -264,9 +265,9 @@ export function Notices({ children }: { children: ReactNode }) {
 }
 
 /** The last four digits of an account. Pasting a full number keeps only its last four, and the rest never leaves the box. */
-export function LastFour({ value, onChange }: { value: string; onChange: (last4: string) => void }) {
+export function LastFour({ label = "Last 4 digits", value, onChange }: { label?: string; value: string; onChange: (last4: string) => void }) {
   return (
-    <TextField label="Last 4 digits" inputMode="numeric" autoComplete="off" placeholder="1234" pattern="[0-9]{4}" title="Four digits"
+    <TextField label={label} inputMode="numeric" autoComplete="off" placeholder="1234" pattern="[0-9]{4}" title="Four digits"
       value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(-4))} />
   );
 }

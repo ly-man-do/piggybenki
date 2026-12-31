@@ -123,7 +123,7 @@ A grid like the current Tracking tab: checks as columns (date and amount), expen
 ## 6. Bills
 
 ### Fields
-Name, expected amount (fixed, percent of checks or varies), frequency (per check, monthly, every 2, 3 or 6 months, or yearly), due day, autopay, account with the company (nickname and last four digits), the account it is paid from (nickname and last four digits), linked expense, start and end dates.
+Name, expected amount (fixed, percent of checks or varies), frequency (per check, monthly, every 2, 3 or 6 months, or yearly), due day, autopay, account with the company (optional nickname and last four digits, in a section that is closed until used), the account it is paid from (nickname and last four digits), linked expense, start and end dates.
 
 ### Behavior
 - Each bill generates one instance per cycle with expected amount, due date, actual amount, paid date and status (upcoming, due, paid, overdue, not applicable).
@@ -384,3 +384,4 @@ Phase 2:
 | 0.7.2 | 2026-12-30 | A percent expense can come from all income |
 | 0.8.0 | 2026-12-30 | Renamed the app Piggybonk. Added a welcome screen that explains how the app works |
 | 0.8.1 | 2026-12-30 | Renamed the app piggybenki, always in lowercase |
+| 0.8.2 | 2026-12-30 | The bill form shows Paid from first and tucks the account with the company into an optional section |
